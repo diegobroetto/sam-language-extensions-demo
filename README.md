@@ -6,7 +6,7 @@ Repositório de demonstração criado como base para o artigo publicado no [dev.
 
 ## O que este projeto demonstra
 
-Quando você precisa provisionar a mesma função Lambda em múltiplos ambientes (dev, hml, prod), a abordagem clássica exige copiar e colar o mesmo bloco de código três vezes no template. Qualquer alteração precisa ser replicada manualmente — o que é frágil e difícil de manter.
+Quando você precisa provisionar a mesma função Lambda em múltiplos ambientes (dev, hml, prod), a abordagem clássica exige copiar e colar o mesmo bloco de código três vezes no template. Qualquer alteração precisa ser replicada manualmente, o que é frágil e difícil de manter.
 
 Com **Language Extensions**, você define a função uma única vez dentro de um loop `Fn::ForEach`, e o CloudFormation gera os recursos dinamicamente.
 
