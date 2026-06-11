@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+# Ordem importa: LanguageExtensions ANTES do Serverless
+Transform:
+  - AWS::LanguageExtensions
+  - AWS::Serverless-2016-10-31
+
+Description: >
+  MODO NOVO: com Language Extensions + Fn::ForEach.
+  As 3 funcoes sao geradas a partir de UMA UNICA definicao.
+  Requer flag --language-extensions em todos os comandos SAM CLI locais.
+  Exemplo: sam validate --template template.yaml --language-extensions
+
+Parameters:
+  Environments:
+    Type: CommaDelimitedList
+    Default: "Dev,Hml,Prod"
+    Description: >
+      Lista de ambientes a provisionar.
+      Para adicionar Staging: "Dev,Hml,Staging,Prod"
+      e uma entrada correspondente em Mappings > EnvConfig
+
+Globals:
+  Function:
+    Runtime: python3.13
+    MemorySize: 256
+    Timeout: 10
+
+Mappings:
+  EnvConfig:
+    Dev:
+      Tier: free
+      CodeUri: ../src/dev/
+    Hml:
+      Tier: standard
+      CodeUri: ../src/hml/
+    Prod:
+      Tier: premium
+      CodeUri: ../src/prod/
+
+Resources:
+  Fn::ForEach::CreateFunctions:
+    - EnvName
+    - !Ref Environments
+    - ${EnvName}Function:
+        Type: AWS::Serverless::Function
+        Properties:
+          FunctionName:
+            Fn::Sub: "demo-${EnvName}"
+          CodeUri:
+            Fn::FindInMap:
+              - EnvConfig
+              - Ref: EnvName
+              - CodeUri
+          Handler: handler.lambda_handler
+          Description:
+            Fn::Sub: "Funcao do ambiente ${EnvName}"
+          Environment:
+            Variables:
+              ENV:
+                Ref: EnvName
+              TIER:
+                Fn::FindInMap:
+                  - EnvConfig
+                  - Ref: EnvName
+                  - Tier
+          Tags:
+            Environment:
+              Ref: EnvName
+            Project: demo-language-extensions
+
+Outputs:
+  Fn::ForEach::FunctionOutputs:
+    - EnvName
+    - !Ref Environments
+    - ${EnvName}FunctionArn:
+        Description:
+          Fn::Sub: "ARN da funcao ${EnvName}"
+        Value:
+          Fn::GetAtt:
+            - ${EnvName}Function
+            - Arn

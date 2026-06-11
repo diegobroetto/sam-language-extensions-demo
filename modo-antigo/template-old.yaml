@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  MODO ANTIGO: sem Language Extensions.
+  Cada funcao definida manualmente, copy-paste puro.
+  Mudar runtime, memoria ou variavel exige edicao em 3 lugares.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    MemorySize: 256
+    Timeout: 10
+
+Resources:
+
+  DevFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-old-dev
+      CodeUri: ../src/dev/
+      Handler: handler.lambda_handler
+      Description: "Ambiente Dev"
+      Environment:
+        Variables:
+          ENV: dev
+          TIER: free
+      Tags:
+        Environment: dev
+        Project: demo-old
+
+  HmlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-old-hml
+      CodeUri: ../src/hml/
+      Handler: handler.lambda_handler
+      Description: "Ambiente Homologacao"
+      Environment:
+        Variables:
+          ENV: hml
+          TIER: standard
+      Tags:
+        Environment: hml
+        Project: demo-old
+
+  ProdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-old-prod
+      CodeUri: ../src/prod/
+      Handler: handler.lambda_handler
+      Description: "Ambiente Producao"
+      Environment:
+        Variables:
+          ENV: prod
+          TIER: premium
+      Tags:
+        Environment: prod
+        Project: demo-old
+
+Outputs:
+  DevFunctionArn:
+    Description: "ARN da funcao Dev"
+    Value: !GetAtt DevFunction.Arn
+  HmlFunctionArn:
+    Description: "ARN da funcao Homologacao"
+    Value: !GetAtt HmlFunction.Arn
+  ProdFunctionArn:
+    Description: "ARN da funcao Producao"
+    Value: !GetAtt ProdFunction.Arn
